@@ -1282,6 +1282,7 @@
   };
   const METHOD_LABELS = { MERGE: 'Merge commit', SQUASH: 'Squash', REBASE: 'Rebase' };
   const STATUS_NOTES = {
+    LANDING: 'In the GitHub merge queue.',
     UNDER_REVIEW: 'Ship it shows up here once a reviewer accepts.',
     CHANGES_REQUESTED: 'A reviewer asked for changes. Push them, then ask for another look.',
     DRAFT: 'Not ready for review yet.',
@@ -1337,6 +1338,7 @@
     const base = repo.defaultBranch;
     const children = state.stack && !state.stack.error ? state.stack.children : [];
     const waiting = path.filter((entry) => entry.reviewStatus !== 'ACCEPTED');
+    const landing = waiting.find((entry) => entry.reviewStatus === 'LANDING');
     let reason = '';
     if (!['WRITE', 'MAINTAIN', 'ADMIN'].includes(repo.viewerPermission)) {
       reason = "You don't have write access to this repository.";
@@ -1344,6 +1346,8 @@
       reason = 'Finding the stack below it…';
     } else if (state.stack && state.stack.error && bottom.baseRefName !== base) {
       reason = "Couldn't load the stack below it.";
+    } else if (landing) {
+      reason = `Waiting for #${landing.number} to land.`;
     } else if (waiting.length) {
       reason = `Waiting on ${waiting.map((entry) => `#${entry.number}`).join(', ')} to be accepted.`;
     } else if (bottom.baseRefName === base && MERGE_BLOCKERS[bottom.mergeStateStatus]) {
@@ -1778,6 +1782,9 @@
   function stackStatus(items) {
     if (items.some((item) => item.reviewStatus === 'CHANGES_REQUESTED')) {
       return statusMark('CHANGES_REQUESTED');
+    }
+    if (items[items.length - 1].reviewStatus === 'LANDING') {
+      return statusMark('LANDING');
     }
     return items.every((item) => item.reviewStatus === 'ACCEPTED' || item.reviewStatus === 'MERGED')
       ? statusMark('ACCEPTED')

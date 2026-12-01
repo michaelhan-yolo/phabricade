@@ -103,6 +103,7 @@
   const STATUSES = {
     UNDER_REVIEW: ['Under review', 'review', '●'],
     ACCEPTED: ['Accepted', 'accepted', '✓'],
+    LANDING: ['Landing', 'accepted', '◐'],
     CHANGES_REQUESTED: ['Changes requested', 'changes', '✕'],
     DRAFT: ['Draft', 'draft', '◌'],
     MERGED: ['Merged', 'merged', '●'],

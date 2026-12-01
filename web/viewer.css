@@ -1644,12 +1644,14 @@ button.ship-it::after {
   color: var(--pill-text);
 }
 
+.status-button.status-accepted,
 button.ship-it {
   border-color: var(--ship);
   background: var(--ship);
   color: #fff;
 }
 
+.status-button.status-accepted:hover,
 button.ship-it:hover:not(:disabled) {
   border-color: var(--ship-strong);
   background: var(--ship-strong);

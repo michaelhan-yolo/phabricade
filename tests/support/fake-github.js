@@ -289,6 +289,7 @@ function summary(state, pr) {
     url: `https://github.com/${OWNER}/${REPO}/pull/${pr.number}`,
     state: live.merged ? 'MERGED' : live.closed ? 'CLOSED' : 'OPEN',
     isDraft: live.draft,
+    isInMergeQueue: Boolean(live.isInMergeQueue),
     merged: live.merged,
     mergedAt: live.merged ? (live.mergedAt || '2026-10-03T10:00:00Z') : null,
     baseRefName: live.baseRefName,
