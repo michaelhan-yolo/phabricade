@@ -519,6 +519,36 @@ test('the author moves a pull request to a draft and back, closes it and reopens
   expect(callNames()).toEqual(['convertPullRequestToDraft', 'markPullRequestReadyForReview', 'closePullRequest', 'reopenPullRequest']);
 });
 
+test('a queued pull request shows Landing across views until it leaves the queue', async ({ page }) => {
+  const pr = github.state.prs[1];
+  Object.assign(pr, { approved: true, isInMergeQueue: true });
+  github.state.prs[2].approved = true;
+  await page.goto(`${base}/`);
+  await expect(page.locator('.inbox-row', { hasText: 'Add the widget model' }).first().locator('.status-chip')).toHaveText('Landing');
+
+  await page.goto(`${base}/diffs/2`);
+  await page.locator('[data-status-toggle]').click();
+  await expect(page.locator('.ship-blocked')).toHaveText('Waiting for #1 to land.');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-stack-menu-toggle]').click();
+  const queued = page.locator('.stack-menu-item', { hasText: 'Add the widget model' });
+  await expect(queued.locator('.status-chip')).toHaveText('Landing');
+  await queued.click();
+
+  const status = page.locator('[data-status-toggle]');
+  await expect(status).toHaveText('Landing');
+  const landingColor = await status.evaluate((button) => getComputedStyle(button).backgroundColor);
+  await status.click();
+  await expect(page.locator('.status-note')).toHaveText('In the GitHub merge queue.');
+  await expect(page.locator('[data-ship-confirm]')).toHaveCount(0);
+
+  pr.isInMergeQueue = false;
+  await page.mouse.move(0, 0);
+  await page.reload();
+  await expect(status).toHaveText('Ship it');
+  await expect(status).toHaveCSS('background-color', landingColor);
+});
+
 test('your own accepted pull request hides the review tools and ships with one click', async ({ page }) => {
   github.state.prs[1].approved = true;
   await page.goto(`${base}/diffs/1`);
